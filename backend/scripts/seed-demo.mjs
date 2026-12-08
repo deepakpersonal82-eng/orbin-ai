@@ -186,6 +186,9 @@ const BUSINESSES = [
   },
 ];
 
+// Seed all demo businesses; existing records are skipped safely on re-runs.
+const SEED_BUSINESSES = BUSINESSES;
+
 const CUSTOMER_QUESTIONS = [
   ['What are your opening hours?', 'We are open Monday to Saturday, 9:00 to 18:00.'],
   ['How much does it cost?', 'Prices depend on the service; I can share the full price list.'],
@@ -195,8 +198,16 @@ const CUSTOMER_QUESTIONS = [
   ['Can I talk to a person?', 'Of course, connecting you with a team member now.'],
 ];
 
-const client = new pg.Client({ connectionString: url });
+const client = new pg.Client({
+  connectionString: url,
+  connectionTimeoutMillis: Math.max(Number(process.env.DB_CONNECTION_TIMEOUT_MS ?? 30000), 30000),
+  statement_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS ?? 30000),
+  query_timeout: Number(process.env.DB_STATEMENT_TIMEOUT_MS ?? 30000),
+  lock_timeout: Number(process.env.DB_LOCK_TIMEOUT_MS ?? 5000),
+});
+console.log('[seed] connecting to PostgreSQL...');
 await client.connect();
+console.log('[seed] PostgreSQL connection established');
 const q = (text, params) => client.query(text, params);
 
 async function roleId(code) {
@@ -299,9 +310,11 @@ async function seedAiSetup(tenantId, b) {
 }
 
 async function seedBusiness(b, index, platformUserId) {
+  console.log(`[seed] ${index + 1}/${SEED_BUSINESSES.length}: ${b.name}`);
   const existing = (await q('select id from tenants where slug=$1', [b.slug])).rows[0];
   if (existing) {
     await seedAiSetup(existing.id, b);
+    console.log(`[seed] ${b.name}: already exists, setup checked`);
     return { name: b.name, skipped: true };
   }
   const created = ago(b.age, int(1, 12));
@@ -503,6 +516,7 @@ async function seedBusiness(b, index, platformUserId) {
       [platformUserId, tenantId, JSON.stringify({ status: 'suspended', reason: 'Demo: unpaid invoice' })],
     );
   }
+  console.log(`[seed] ${b.name}: complete`);
   return { name: b.name, owner: ownerEmail, skipped: false };
 }
 
@@ -512,7 +526,7 @@ try {
   await q("select set_config('app.rls_bypass','on',true)");
   const platformUserId = await seedPlatformOwner();
   const results = [];
-  for (const [i, b] of BUSINESSES.entries()) results.push(await seedBusiness(b, i, platformUserId));
+  for (const [i, b] of SEED_BUSINESSES.entries()) results.push(await seedBusiness(b, i, platformUserId));
   await q('commit');
 
   console.log('\nDemo data ready.\n');

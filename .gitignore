@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+storage/
+.next/
+out/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+!.env.test.example
+frontend/.env.local
+frontend/.env.local.example

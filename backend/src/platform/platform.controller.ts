@@ -3,7 +3,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard';
 import { PlatformGuard } from './platform.guard';
 import { PlatformService } from './platform.service';
-import { LIMITS, RateLimit, RateLimitGuard } from '../common/rate-limit/rate-limit';
+import { RateLimitGuard } from '../common/rate-limit/rate-limit';
 
 @ApiTags('platform')
 @ApiBearerAuth()

@@ -39,4 +39,7 @@ DROP TRIGGER IF EXISTS appointments_notify_created ON appointments;
 CREATE TRIGGER appointments_notify_created AFTER INSERT ON appointments
   FOR EACH ROW EXECUTE FUNCTION notify_appointment_created();
 
-GRANT EXECUTE ON FUNCTION notify_tenant_members(uuid, text, text, text) TO orbin_app;
+DO $$
+BEGIN
+  EXECUTE format('GRANT EXECUTE ON FUNCTION notify_tenant_members(uuid, text, text, text) TO %I', current_user);
+END $$;
