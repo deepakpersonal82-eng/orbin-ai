@@ -3,16 +3,16 @@ import { ApiTags } from '@nestjs/swagger';
 import { DatabaseService } from '../database/client';
 
 @ApiTags('health')
-@Controller('health')
+@Controller()
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
   constructor(private readonly database: DatabaseService) {}
 
-  @Get('live') live() {
+  @Get('health/live') live() {
     return { status: 'ok' };
   }
 
-  @Get('ready') async ready() {
+  @Get('health/ready') async ready() {
     try {
       await this.database.ping();
       const result = await this.database.pool.query(
@@ -32,5 +32,9 @@ export class HealthController {
       this.logger.error(`Readiness check failed: ${error instanceof Error ? error.message : String(error)}`);
       throw new ServiceUnavailableException({ code: 'DATABASE_NOT_READY', message: 'Database readiness check failed' });
     }
+  }
+
+  @Get('healthz') healthz() {
+    return { status: 'ok' };
   }
 }
