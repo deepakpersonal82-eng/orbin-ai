@@ -22,7 +22,9 @@ export async function configureApp(app: NestFastifyApplication) {
   await app.register(multipart, {
     limits: { fileSize: (config.get<number>('MAX_UPLOAD_SIZE_MB') ?? 20) * 1024 * 1024, files: 1, fields: 10 },
   });
-  app.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1');
+  app.setGlobalPrefix(config.get<string>('API_PREFIX') ?? 'api/v1', {
+    exclude: ['healthz'],
+  });
   app.useGlobalFilters(new ErrorFilter());
   // Request bodies are validated explicitly in each service (see common/validation.ts). Nest's ValidationPipe is not
   // used: it requires class-validator/class-transformer, which are not dependencies of this project.
