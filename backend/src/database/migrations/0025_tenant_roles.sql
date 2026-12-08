@@ -1,0 +1,2 @@
+INSERT INTO roles(code,tier) VALUES('business_owner','tenant'),('receptionist','tenant'),('staff','tenant') ON CONFLICT(code) DO NOTHING;
+INSERT INTO role_permissions(role_id,permission_id) SELECT r.id,p.id FROM roles r CROSS JOIN permissions p WHERE r.code IN ('business_owner','receptionist','staff') AND ((r.code='business_owner') OR p.key IN ('tenant.read','services.read','knowledge.read','ai.read','staff.read','conversations.read.all','appointments.read.all','customers.read.all','leads.read','analytics.read.all','notifications.read')) ON CONFLICT DO NOTHING;

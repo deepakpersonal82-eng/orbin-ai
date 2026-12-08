@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS public_chat_configs (tenant_id uuid PRIMARY KEY REFERENCES tenants(id), public_key_hash text NOT NULL, allowed_domains text[] NOT NULL DEFAULT '{}', rate_limit_per_minute integer NOT NULL DEFAULT 60 CHECK(rate_limit_per_minute>0), enabled boolean NOT NULL DEFAULT true, updated_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE public_chat_configs ENABLE ROW LEVEL SECURITY; ALTER TABLE public_chat_configs FORCE ROW LEVEL SECURITY;
+CREATE POLICY public_chat_config_tenant ON public_chat_configs USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);

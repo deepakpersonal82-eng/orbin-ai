@@ -1,0 +1,15 @@
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS execution_state text NOT NULL DEFAULT 'queued';
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS lease_owner text;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS lease_expires_at timestamptz;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS attempt_number integer NOT NULL DEFAULT 0;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS started_at timestamptz;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS completed_at timestamptz;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS provider_reference text;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS outcome_unknown_at timestamptz;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS last_error_code text;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS sanitized_error_message text;
+ALTER TABLE approval_executions ADD COLUMN IF NOT EXISTS next_retry_at timestamptz;
+ALTER TABLE approval_executions ADD CONSTRAINT approval_execution_state_check CHECK (execution_state IN ('queued','claimed','validating','executing','succeeded','retryable_failure','permanent_failure','outcome_unknown'));
+ALTER TABLE approval_executions ADD CONSTRAINT approval_execution_attempt_check CHECK (attempt_number >= 0);
+CREATE INDEX IF NOT EXISTS approval_executions_claim_idx ON approval_executions(execution_state,next_retry_at,lease_expires_at,created_at);
+CREATE INDEX IF NOT EXISTS approval_executions_lease_idx ON approval_executions(lease_expires_at) WHERE execution_state IN ('claimed','validating','executing');

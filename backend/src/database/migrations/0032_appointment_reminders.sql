@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS appointment_reminders (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES tenants(id), appointment_id uuid NOT NULL REFERENCES appointments(id), channel text NOT NULL CHECK(channel IN ('email','sms','whatsapp')), remind_at timestamptz NOT NULL, status text NOT NULL DEFAULT 'scheduled' CHECK(status IN ('scheduled','queued','sent','failed','cancelled')), created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(appointment_id,channel,remind_at));
+ALTER TABLE appointment_reminders ENABLE ROW LEVEL SECURITY;
+CREATE POLICY appointment_reminders_tenant ON appointment_reminders USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);

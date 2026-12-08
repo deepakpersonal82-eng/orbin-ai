@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS webhook_events (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid REFERENCES tenants(id), provider text NOT NULL, provider_event_id text NOT NULL, event_type text NOT NULL, payload jsonb NOT NULL DEFAULT '{}', signature_valid boolean NOT NULL DEFAULT false, processed_at timestamptz, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(provider,provider_event_id));
+CREATE INDEX IF NOT EXISTS webhook_events_pending_idx ON webhook_events(processed_at) WHERE processed_at IS NULL;

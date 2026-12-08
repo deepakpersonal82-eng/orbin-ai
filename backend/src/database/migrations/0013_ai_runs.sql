@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS ai_runs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES tenants(id), employee_id uuid REFERENCES ai_employees(id), mode text NOT NULL DEFAULT 'test', input_tokens integer NOT NULL DEFAULT 0, output_tokens integer NOT NULL DEFAULT 0, latency_ms integer NOT NULL DEFAULT 0, provider text NOT NULL DEFAULT 'mock', outcome text NOT NULL DEFAULT 'success', created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE ai_runs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY ai_runs_tenant ON ai_runs USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);

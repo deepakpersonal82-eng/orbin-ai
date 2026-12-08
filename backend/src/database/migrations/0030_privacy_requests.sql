@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS privacy_requests (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES tenants(id), request_type text NOT NULL CHECK(request_type IN ('export','deletion')), status text NOT NULL DEFAULT 'requested' CHECK(status IN ('requested','approved','processing','completed','rejected')), requested_by uuid NOT NULL REFERENCES users(id), approved_by uuid REFERENCES users(id), reason text, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE privacy_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY privacy_requests_tenant ON privacy_requests USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);

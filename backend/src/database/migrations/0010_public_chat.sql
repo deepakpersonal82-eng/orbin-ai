@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS chat_sessions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid NOT NULL REFERENCES tenants(id), token_hash text NOT NULL UNIQUE, conversation_id uuid NOT NULL REFERENCES conversations(id), expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS idempotency_keys (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id uuid REFERENCES tenants(id), actor_key text NOT NULL, operation text NOT NULL, request_hash text NOT NULL, response jsonb, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(tenant_id,actor_key,operation));
+ALTER TABLE chat_sessions ENABLE ROW LEVEL SECURITY; ALTER TABLE idempotency_keys ENABLE ROW LEVEL SECURITY;
+CREATE POLICY chat_sessions_tenant ON chat_sessions USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);
+CREATE POLICY idempotency_tenant ON idempotency_keys USING(tenant_id=current_setting('app.tenant_id',true)::uuid) WITH CHECK(tenant_id=current_setting('app.tenant_id',true)::uuid);
